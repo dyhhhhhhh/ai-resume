@@ -1,0 +1,49 @@
+{
+  "name": "api",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "predev": "pnpm --filter @ai-resume/shared build && DATABASE_URL=${DATABASE_URL:-postgresql://user:pass@localhost:5432/ai_resume} DIRECT_URL=${DIRECT_URL:-postgresql://user:pass@localhost:5432/ai_resume} prisma generate --schema ../../prisma/schema.prisma",
+    "dev": "tsx watch src/main.ts",
+    "prebuild": "pnpm --filter @ai-resume/shared build && DATABASE_URL=${DATABASE_URL:-postgresql://user:pass@localhost:5432/ai_resume} DIRECT_URL=${DIRECT_URL:-postgresql://user:pass@localhost:5432/ai_resume} prisma generate --schema ../../prisma/schema.prisma",
+    "build": "tsc -p tsconfig.build.json",
+    "start:prod": "node dist/main.js",
+    "lint": "eslint src --ext .ts",
+    "test": "vitest run",
+    "prisma:migrate": "prisma migrate dev --schema ../../prisma/schema.prisma",
+    "prisma:deploy": "prisma migrate deploy --schema ../../prisma/schema.prisma",
+    "prisma:generate": "DATABASE_URL=${DATABASE_URL:-postgresql://user:pass@localhost:5432/ai_resume} DIRECT_URL=${DIRECT_URL:-postgresql://user:pass@localhost:5432/ai_resume} prisma generate --schema ../../prisma/schema.prisma",
+    "prisma:seed": "tsx ../../prisma/seed.ts"
+  },
+  "dependencies": {
+    "@ai-resume/shared": "workspace:*",
+    "@nestjs/common": "^11.1.6",
+    "@nestjs/core": "^11.1.6",
+    "@nestjs/jwt": "^11.0.0",
+    "@nestjs/platform-express": "^11.1.6",
+    "@prisma/client": "^6.17.1",
+    "@supabase/supabase-js": "^2.75.0",
+    "bcryptjs": "^3.0.3",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.14.2",
+    "cookie-parser": "^1.4.7",
+    "multer": "^2.0.2",
+    "openai": "^6.3.0",
+    "pdf-parse": "^1.1.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@types/cookie-parser": "^1.4.9",
+    "@types/express": "^5.0.3",
+    "@types/multer": "^2.0.0",
+    "@types/node": "^24.7.2",
+    "@types/pdf-parse": "^1.1.5",
+    "prisma": "^6.17.1",
+    "tsx": "^4.20.6",
+    "vitest": "^3.2.4"
+  },
+  "prisma": {
+    "seed": "tsx ../../prisma/seed.ts"
+  }
+}

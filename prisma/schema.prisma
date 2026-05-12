@@ -1,0 +1,106 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum ResumeProcessingStatus {
+  uploaded
+  parsing
+  parsed
+  extracting
+  extracted
+  failed
+}
+
+enum CandidateStatus {
+  pending
+  screen_passed
+  interviewing
+  hired
+  rejected
+}
+
+model User {
+  id           String           @id @default(cuid())
+  username     String           @unique
+  passwordHash String
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  resumes      Resume[]
+  jobs         JobDescription[]
+}
+
+model Resume {
+  id               String                 @id @default(cuid())
+  userId           String
+  fileName         String
+  storagePath      String
+  thumbnailPath    String?
+  rawText          String?
+  cleanedText      String?
+  parseStatus      ResumeProcessingStatus @default(uploaded)
+  extractStatus    ResumeProcessingStatus @default(uploaded)
+  uploadedAt       DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
+  user             User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  candidateProfile CandidateProfile?
+  scores           ScoreResult[]
+
+  @@index([userId, uploadedAt])
+}
+
+model CandidateProfile {
+  id              String          @id @default(cuid())
+  resumeId        String          @unique
+  name            String          @default("")
+  phone           String          @default("")
+  email           String          @default("")
+  city            String          @default("")
+  education       Json            @default("[]")
+  workExperiences Json            @default("[]")
+  skills          Json            @default("[]")
+  projects        Json            @default("[]")
+  status          CandidateStatus @default(pending)
+  manualEdited    Boolean         @default(false)
+  updatedAt       DateTime        @updatedAt
+  resume          Resume          @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+}
+
+model JobDescription {
+  id             String        @id @default(cuid())
+  userId         String
+  title          String
+  description    String
+  requiredSkills Json          @default("[]")
+  bonusSkills    Json          @default("[]")
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scores         ScoreResult[]
+
+  @@index([userId, updatedAt])
+}
+
+model ScoreResult {
+  id              String         @id @default(cuid())
+  resumeId        String
+  jobId           String
+  overallScore    Int
+  skillScore      Int
+  experienceScore Int
+  educationScore  Int
+  aiComment       String
+  strengths       Json           @default("[]")
+  weaknesses      Json           @default("[]")
+  createdAt       DateTime       @default(now())
+  resume          Resume         @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  job             JobDescription @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@unique([resumeId, jobId])
+  @@index([jobId])
+}
