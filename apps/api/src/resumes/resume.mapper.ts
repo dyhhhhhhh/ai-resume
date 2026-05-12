@@ -9,6 +9,7 @@ import type {
 import type { CandidateProfile, JobDescription, Resume, ScoreResult } from '@prisma/client';
 import { jsonArray } from '../common/json';
 import { toJobDto } from '../jobs/job.mapper';
+import { normalizeResumeFileName } from './file-name';
 
 type ResumeWithRelations = Resume & {
   candidateProfile?: CandidateProfile | null;
@@ -53,7 +54,7 @@ export function toScoreDto(score: ScoreResult & { job?: JobDescription | null })
 export function toResumeDto(resume: ResumeWithRelations): ResumeDto {
   return {
     id: resume.id,
-    fileName: resume.fileName,
+    fileName: normalizeResumeFileName(resume.fileName),
     storagePath: resume.storagePath,
     thumbnailPath: resume.thumbnailPath,
     rawText: resume.rawText,

@@ -9,6 +9,7 @@ import { assertPdfFile } from '../common/validation';
 import type { AuthenticatedUser } from '../common/current-user.decorator';
 import { PrismaService } from '../prisma/prisma.service';
 import { StorageService } from '../storage/storage.service';
+import { normalizeResumeFileName } from './file-name';
 import { toCandidateProfileDto, toResumeDto } from './resume.mapper';
 import type { ResumeListQueryDto, UpdateCandidateProfileDto } from './dto';
 
@@ -42,8 +43,9 @@ export class ResumesService {
 
     return Promise.all(
       files.map(async (file) => {
-        assertPdfFile(file);
-        const storagePath = `${user.id}/${Date.now()}-${safeFileName(file.originalname)}`;
+        const fileName = normalizeResumeFileName(file.originalname);
+        assertPdfFile({ originalname: fileName, mimetype: file.mimetype });
+        const storagePath = `${user.id}/${Date.now()}-${safeFileName(fileName)}`;
         await this.storage.uploadResume(storagePath, file.buffer, file.mimetype);
 
         let rawText = '';
@@ -61,7 +63,7 @@ export class ResumesService {
         const resume = await this.prisma.resume.create({
           data: {
             userId: user.id,
-            fileName: file.originalname,
+            fileName,
             storagePath,
             rawText,
             cleanedText,
